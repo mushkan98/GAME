@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stone Paper Scissors Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .choice-btn:hover {
+            animation: pulse 0.5s ease-in-out;
+        }
+        .selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+        .result-text {
+            transition: all 0.3s ease;
+        }
+        .win-animation {
+            animation: bounce 0.5s ease;
+        }
+        .lose-animation {
+            animation: shake 0.5s ease;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0.8;
+            border-radius: 50%;
+            animation: confetti-fall 3s linear forwards;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-blue-900 to-purple-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="max-w-3xl w-full text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6 tracking-wider">Stone Paper Scissors</h1>
+        
+        <div class="flex justify-between items-center mb-10 p-4 bg-white/10 rounded-lg shadow-lg">
+            <div class="text-center">
+                <h3 class="text-xl font-semibold mb-2">Player</h3>
+                <div id="player-score" class="text-4xl font-bold">0</div>
+            </div>
+            <div class="text-center">
+                <div class="text-xl font-semibold mb-2">VS</div>
+                <div class="text-lg">Best of 5</div>
+            </div>
+            <div class="text-center">
+                <h3 class="text-xl font-semibold mb-2">Computer</h3>
+                <div id="computer-score" class="text-4xl font-bold">0</div>
+            </div>
+        </div>
+        
+        <div class="flex justify-center gap-4 md:gap-8 mb-10 flex-wrap" id="choices">
+            <button class="choice-btn bg-white/20 hover:bg-white/30 rounded-full p-4 md:p-6 transition-all duration-300" data-choice="stone">
+                <div class="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M32 12C34.5 10 38 10 40 12V12C42 14 42 17.5 40 20L28 32L32 28L20 40L12 48L16 44L8 52L12 48C8 52 4 56 8 60V60C12 64 16 60 20 56L24 52L20 56L28 48L40 36L36 40L48 28C50.5 25.5 52 22 50 20V20C48 18 44.5 18 42 20L32 28Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span class="block mt-2 text-lg font-medium">Stone</span>
+            </button>
+            
+            <button class="choice-btn bg-white/20 hover:bg-white/30 rounded-full p-4 md:p-6 transition-all duration-300" data-choice="paper">
+                <div class="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 56H48C52 56 56 52 56 48V20C56 20 52 24 48 24H28C24 24 20 20 20 16V8C20 8 24 12 28 12H56C60 12 64 16 64 20V52C64 56 60 60 56 60H8C4 60 0 56 0 52V20C0 16 4 12 8 12H16C16 12 12 16 12 20V44C12 48 12 52 16 56Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span class="block mt-2 text-lg font-medium">Paper</span>
+            </button>
+            
+            <button class="choice-btn bg-white/20 hover:bg-white/30 rounded-full p-4 md:p-6 transition-all duration-300" data-choice="scissors">
+                <div class="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M49.5 14.5C51.5 12.5 52 9.5 49.5 7.5C47 5.5 43.5 5.5 41.5 7.5L49.5 15.5V14.5ZM23 41.5C19.5 34 12.5 29 4.5 29V25C14.5 25 23.5 32 27.5 41.5L23 41.5ZM41.5 7.5L14.5 34.5L18.5 38.5L45.5 11.5L41.5 7.5ZM27.5 41.5C27.5 41.5 28.5 38 32 37.5C35.5 37 34.5 39 42.5 47C46.5 51 52 51 56 47C60 43 60 37.5 56 33.5L49.5 40C51.5 42 51.5 46 49.5 48C47.5 50 43.5 50 41.5 48L27.5 33.5L23 38L34.5 49.5L38.5 45.5L31 38L34.5 34.5L42.5 42.5L45.5 39.5L38.5 32.5L41.5 29.5L49.5 37.5L52 35C52 35 52 17 52 17C52 13 52 9 49.5 14.5L41.5 7.5Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span class="block mt-2 text-lg font-medium">Scissors</span>
+            </button>
+        </div>
+        
+        <div class="results-container bg-white/10 rounded-lg p-6 mb-8 min-h-32 flex items-center justify-center">
+            <div class="text-center">
+                <div id="result-text" class="text-2xl md:text-3xl font-bold mb-4">Make your choice!</div>
+                <div id="computer-choice" class="opacity-0 transition-opacity duration-500 flex items-center justify-center">
+                    <div class="w-16 h-16 md:w-24 md:h-24 flex items-center justify-center">
+                        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Placeholder for computer choice -->
+                        </svg>
+                    </div>
+                    <span class="block ml-4 text-lg font-medium">Computer chose: <span id="computer-choice-text">???</span></span>
+                </div>
+            </div>
+        </div>
+        
+        <button id="reset-btn" class="px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg font-semibold transition-colors duration-300 opacity-0">
+            Reset Game
+        </button>
+    </div>
+
+    <script>
+        const choices = ['stone', 'paper', 'scissors'];
+        const svgPaths = {
+            stone: 'M32 12C34.5 10 38 10 40 12V12C42 14 42 17.5 40 20L28 32L32 28L20 40L12 48L16 44L8 52L12 48C8 52 4 56 8 60V60C12 64 16 60 20 56L24 52L20 56L28 48L40 36L36 40L48 28C50.5 25.5 52 22 50 20V20C48 18 44.5 18 42 20L32 28Z',
+            paper: 'M16 56H48C52 56 56 52 56 48V20C56 20 52 24 48 24H28C24 24 20 20 20 16V8C20 8 24 12 28 12H56C60 12 64 16 64 20V52C64 56 60 60 56 60H8C4 60 0 56 0 52V20C0 16 4 12 8 12H16C16 12 12 16 12 20V44C12 48 12 52 16 56Z',
+            scissors: 'M49.5 14.5C51.5 12.5 52 9.5 49.5 7.5C47 5.5 43.5 5.5 41.5 7.5L49.5 15.5V14.5ZM23 41.5C19.5 34 12.5 29 4.5 29V25C14.5 25 23.5 32 27.5 41.5L23 41.5ZM41.5 7.5L14.5 34.5L18.5 38.5L45.5 11.5L41.5 7.5ZM27.5 41.5C27.5 41.5 28.5 38 32 37.5C35.5 37 34.5 39 42.5 47C46.5 51 52 51 56 47C60 43 60 37.5 56 33.5L49.5 40C51.5 42 51.5 46 49.5 48C47.5 50 43.5 50 41.5 48L27.5 33.5L23 38L34.5 49.5L38.5 45.5L31 38L34.5 34.5L42.5 42.5L45.5 39.5L38.5 32.5L41.5 29.5L49.5 37.5L52 35C52 35 52 17 52 17C52 13 52 9 49.5 14.5L41.5 7.5Z'
+        };
+        
+        let playerScore = 0;
+        let computerScore = 0;
+        let gameOver = false;
+        
+        document.querySelectorAll('.choice-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                if (gameOver) return;
+                
+                const playerChoice = button.dataset.choice;
+                const computerChoice = choices[Math.floor(Math.random() * 3)];
+                
+                // Highlight selected choice
+                document.querySelectorAll('.choice-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                button.classList.add('selected');
+                
+                // Show computer choice
+                const computerSvg = document.querySelector('#computer-choice svg');
+                computerSvg.innerHTML = `<path d="${svgPaths[computerChoice]}" fill="currentColor" />`;
+                document.getElementById('computer-choice-text').textContent = computerChoice;
+                document.getElementById('computer-choice').style.opacity = '1';
+                
+                // Determine winner
+                const result = determineWinner(playerChoice, computerChoice);
+                displayResult(result, playerChoice, computerChoice);
+                
+                // Update scores
+                if (result === 'win') playerScore++;
+                if (result === 'lose') computerScore++;
+                
+                document.getElementById('player-score').textContent = playerScore;
+                document.getElementById('computer-score').textContent = computerScore;
+                
+                // Check for game over
+                if (playerScore >= 3 || computerScore >= 3) {
+                    gameOver = true;
+                    document.getElementById('reset-btn').style.opacity = '1';
+                    if (playerScore > computerScore) {
+                        createConfetti();
+                    }
+                }
+            });
+        });
+        
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            playerScore = 0;
+            computerScore = 0;
+            gameOver = false;
+            
+            document.getElementById('player-score').textContent = '0';
+            document.getElementById('computer-score').textContent = '0';
+            document.getElementById('result-text').textContent = 'Make your choice!';
+            document.getElementById('computer-choice').style.opacity = '0';
+            document.getElementById('reset-btn').style.opacity = '0';
+            
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+        });
+        
+        function determineWinner(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) return 'draw';
+            
+            if (
+                (playerChoice === 'stone' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'stone') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                return 'win';
+            } else {
+                return 'lose';
+            }
+        }
+        
+        function displayResult(result, playerChoice, computerChoice) {
+            const resultText = document.getElementById('result-text');
+            
+            resultText.classList.remove('win-animation', 'lose-animation', 'text-green-400', 'text-red-400', 'text-yellow-400');
+            
+            if (result === 'win') {
+                resultText.textContent = 'You Win!';
+                resultText.classList.add('win-animation', 'text-green-400');
+            } else if (result === 'lose') {
+                resultText.textContent = 'You Lose!';
+                resultText.classList.add('lose-animation', 'text-red-400');
+            } else {
+                resultText.textContent = 'Draw!';
+                resultText.classList.add('text-yellow-400');
+            }
+        }
+        
+        function createConfetti() {
+            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = Math.random() * 10 + 5 + 'px';
+                confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
